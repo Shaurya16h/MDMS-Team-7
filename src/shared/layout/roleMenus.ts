@@ -25,5 +25,5 @@ export const roleMenus: Record<Role, [string, string][]> = {
     ["Audit Logs", "/enterprise/audit-logs"],
     ["Settings", "/enterprise/settings"],
   ],
-  user: [["Dashboard", "/user/dashboard"]],
+  user: [["Dashboard", "/user/dashboard"], ["Meter data","/user/meter-data"], ["Bills","/user/bills"], ["Alerts","/user/alerts"]],
 };

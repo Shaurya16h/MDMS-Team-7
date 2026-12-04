@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:3000";
+const BASE_URL = "/api";
 
 const API = axios.create({
   baseURL: BASE_URL,
@@ -9,4 +9,10 @@ const API = axios.create({
   },
 });
 
+API.interceptors.request.use((config) => {
+  const token =
+    sessionStorage.getItem("mdms.token") || localStorage.getItem("mdms.token");
+  if (token) config.headers.Authorization = "Bearer " + token;
+  return config;
+});
 export default API;

@@ -14,7 +14,7 @@ export default function UsageChart({ title, usage, children }: {
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <LineChart data={usage} accessibilityLayer margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--md-line)" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={(date: string) => date.slice(5)} stroke="var(--md-muted)" />
+              <XAxis dataKey="date" tickFormatter={(date: string) => /^\d{4}-/.test(date) ? date.slice(5) : date} stroke="var(--md-muted)" />
               <YAxis width={54} stroke="var(--md-muted)" unit=" kWh" />
               <Tooltip formatter={(value) => usageFormat.format(Number(value)) + " kWh"} />
               <Line dataKey="consumption" name="Consumption" stroke="var(--md-chart)" strokeWidth={2}

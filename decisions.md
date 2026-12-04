@@ -35,3 +35,44 @@ The standard server command starts JSON Server in read-only mode. Zone forms sho
 3. Open the Vite URL and choose **Zone admin** from the login page. Use **Forgot password?** to walk through a demo reset.
 4. Run `npm run build` and `npm run lint` to check the project.
 
+
+# Phase 2 decisions
+
+## Where this branch starts
+
+The GitHub fork is Shaurya16h/MDMS-Team-7. Main at `a8311db` contains the merged Phase 1 enterprise pages, zone loaders, form components, sample database and seed scripts. Its login offered role links, its server allowed reads only, and its End-user router exposed one dashboard. The older local checkout had uncommitted changes. This feature branch starts from the pushed commit in a separate checkout. The earlier Phase 1 notes above describe the historical implementation.
+
+## Follow one sign-in from start to finish
+
+1. **The form** in `src/features/auth/pages/AuthPages.tsx` checks the email and sends the email and password to the local JSON Server application through Axios. It disables submit while waiting and displays the server's reason if the sign-in fails.
+2. **The server** in `scripts/server.mjs` looks up the normalized email. The seed saved a separate random salt and a scrypt hash for each account. The server uses the same salt to hash the submitted password and compares the results. Only an active account with a matching password receives a random session token. Password hashing costs processing time deliberately, at login, account creation and password changes.
+3. **The browser** stores this token in session storage. Remember me uses local storage so the same browser can reopen the session. Only the server knows which account a token represents. Axios attaches the token on later requests. A server restart clears its in-memory session table. Logout removes the token at both ends.
+4. **React Context** makes the signed-in user's public fields available to each protected page. For example, the header reads the user's name and the table reads the user's zone. This avoids passing those values through every component. The small subscription in `session.ts` lets React update the header when a profile change or logout comes from outside the component tree.
+5. **A refresh** clears React's memory. The route loader asks the server for the current account using the stored token. Concurrent loaders share this one pending lookup. A signed-out visitor goes to Login with the requested path and query saved. A successful sign-in can return to that path within the account's area.
+6. **A role guard** runs before a protected loader asks for records. React Router can run parent and child loaders together, so protecting only the layout would allow an early child request. The API checks the current account on every protected request too. A customer receives owned meter records and bills. A zone administrator receives records for the assigned zone. An enterprise administrator can manage the whole organisation. Existing Admin records map to Zone, the explicit Enterprise account maps to Enterprise, and the remaining legacy roles receive the restricted End-user view.
+
+## Follow one database change
+
+When a zone administrator adds a customer, the browser sends the form values. The server derives the zone from the session, validates the email, creates the account, generates a temporary password, records a local credentials email and appends an audit record. These related changes share a single database write. The table then requests its current page again. Creating a zone follows the same pattern for its assigned administrator and initial thresholds.
+
+Meter writes resolve the selected owner against the zone before saving. Deactivation keeps the record ID so existing reports and bills still reference it. User deactivation and password reset invalidate existing sessions on the server. Profile password changes verify the current password. Activation and deactivation update the dates used by the year selector. Historical seed records contain one creation and deactivation date, so repeated cycles of deactivation and reactivation cannot be reconstructed from those two fields alone.
+
+## Password reset and local email
+
+The brief allows a local preview mailbox. It lets the team demonstrate credentials and clickable reset links without configuring SMTP or putting mail credentials in the React application. Forgot password shows the same confirmation for every submitted email. Reset records store a digest of the random link token, its expiry, its user and its used flag. A successful reset consumes the user's outstanding links. The demonstration mailbox itself contains usable links and temporary passwords. Its contents belong on the local training machine.
+
+## Why the tables and reports share code
+
+`Records.tsx` uses the address bar for search terms, filters, sort order and page. Refreshing or sharing an address reproduces the same view. The API applies ownership restrictions before sorting or paging and returns the total number of matches separately. The browser usually receives ten rows. JSON Server keeps the fixture in memory, so filtering still scans the collection and sorting still costs time as the fixture grows. A database-backed service could later index zone, owner and date without changing the screens.
+
+The CSV importer parses headers and quoted values with PapaParse. The server checks each row against the current data and checks for repeated meter numbers inside the file. Confirmation checks the batch again and saves all valid rows together only when the entire file passes. This avoids half-imported files and repeated writes of the full JSON fixture. CSV and PDF exporters load their document libraries when requested. Exports use the table filters across all matching pages.
+
+## Why hourly samples are limited
+
+The seed keeps 93 days of hourly consumption for one meter in each of ten zones, or 22,320 readings. One meter per zone gives all zones chart data while keeping the fixture practical to share. Other customers can legitimately have an empty hourly chart. The seed retains existing IDs and supplements customer bill histories. Reports and charts sum measured intervals. Bills retain their stored amounts.
+
+`usage.ts` chooses the UTC boundaries of the selected calendar period, creates its empty buckets, and adds each reading to one bucket. It visits the matching readings once. A day has 24 hours, a week starts on Monday, a month has five week buckets and a year has twelve months. Separating this calculation from Recharts makes the totals independently checkable. The Google Map uses seeded coordinates and API-backed zone statistics. A trainer-issued key enables live map tiles.
+
+## What to change in later phases
+
+A teammate adding a new role should start with the server's area mapping and visibility rules, then update routes and menus. A teammate adding a table should define its columns and filters and reuse the existing paging and export behavior. The JSON file supports a local, single-server demo. Each mutation serializes the fixture. A shared deployment would need transactional storage, persistent server-managed sessions and private mail delivery. Saving the retention and session policy values prepares their configuration for later enforcement.

@@ -29,5 +29,5 @@ export function Maintenance() {
 }
 
 export function AccessDenied() {
-  return <UtilityPage code="403" title="Access denied" description="Return to login to choose a demo role." />;
+  return <UtilityPage code="403" title="Access denied" description="Your account does not have access to this area." />;
 }

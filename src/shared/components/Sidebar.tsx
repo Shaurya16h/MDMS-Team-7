@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { roleMenus } from "../layout/roleMenus";
 import type { Role } from "../layout/roleMenus";
 
@@ -14,7 +14,7 @@ export default function Sidebar({ role, open, onNavigate }: {
           <NavLink key={path} to={path} onClick={onNavigate}
             className={({ isActive }) => isActive ? "active" : ""}>{name}</NavLink>
         ))}
-        <Link to="/login" onClick={onNavigate}>Switch demo role</Link>
+
       </nav>
     </aside>
   );

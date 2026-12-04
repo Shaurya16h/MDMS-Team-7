@@ -133,3 +133,8 @@ a { color: var(--md-primary); }
   .header-profile { padding-inline: .6rem; }
   .md-chart-area { height: 14rem; }
 }
+
+.page-content table { width:100%; border-collapse:collapse; }
+.page-content th, .page-content td { text-align:left; padding:.6rem; border-bottom:1px solid var(--md-line); }
+.page-content .md-panel { overflow-x:auto; }
+@media print { .sidebar,.header,.md-actions { display:none!important; } .main-content { margin:0; } }

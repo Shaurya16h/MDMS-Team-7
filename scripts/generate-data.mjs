@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { addPhaseTwo } from "./phase-two-data.mjs";
 import fs from "node:fs";
 import { addZoneDemoData } from "./add-zone-demo-data.mjs";
 import path from "node:path";
@@ -9,7 +10,7 @@ faker.seed(2026);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const outputPath = path.join(__dirname, "..", "db.json");
+const outputPath = process.env.MDMS_DB || path.join(__dirname, "..", "db.json");
 
 const randomItem = (items) => faker.helpers.arrayElement(items);
 
@@ -283,6 +284,7 @@ const database = {
 };
 
 addZoneDemoData(database);
+addPhaseTwo(database);
 
 // Write data into db.json
 

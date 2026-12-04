@@ -374,6 +374,8 @@ function DataTable({
 
 // 1. DASHBOARD
 
+import Analytics from "../../workspace/Analytics";
+import Records from "../../workspace/Records";
 export function Dashboard() {
   const zones = useCollection("zones");
   const meters = useCollection("meters");
@@ -382,7 +384,7 @@ export function Dashboard() {
   const bills = useCollection("bills");
 
   const consumption = bills.data.reduce(
-    (sum, bill) => sum + Number(bill.consumption ?? bill.units ?? 0),
+    (sum, bill) => sum + Number(bill.unitsConsumed ?? 0),
     0
   );
 
@@ -425,6 +427,7 @@ export function Dashboard() {
         <StatCard title="Total Consumption" value={`${consumption.toLocaleString()} kWh`} />
       </div>
 
+      <Analytics title="Enterprise consumption" map/>
       {[zones, meters, users, alerts, bills].some((item) => item.loading) && (
         <p>Loading dashboard...</p>
       )}
@@ -589,28 +592,7 @@ export function ZoneDetails() {
       </div>
 
       <h3>Associated Meters</h3>
-      <div style={{ overflowX: "auto" }}>
-        <table style={styles.table}>
-          <thead>
-            <tr>
-              {["id", "serialNumber", "status", "type"].map(c => (
-                <th style={styles.th} key={c}>{c}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {meters.map(meter => (
-              <tr key={meter.id}>
-                {["id", "serialNumber", "status", "type"].map(c => (
-                  <td style={styles.td} key={c}>
-                    {String(meter[c] ?? "-")}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Records collection="meters" fixedZone={Number(id)}/>
     </div>
   );
 }
@@ -655,7 +637,7 @@ export function Reports() {
   );
 
   const totalConsumption = bills.data.reduce(
-    (sum, bill) => sum + Number(bill.consumption ?? bill.units ?? 0), 0
+    (sum, bill) => sum + Number(bill.unitsConsumed ?? 0), 0
   );
 
   const seriesData = chartSeries.data.map((item) => ({
